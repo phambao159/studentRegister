@@ -1,0 +1,118 @@
+@page "/payment-notification/{cccd}"
+@rendermode InteractiveWebAssembly
+@inject IJSRuntime JSRuntime
+@inject NavigationManager Navigation
+
+<PageTitle>Hoàn tất thanh toán</PageTitle>
+
+<div class="container mt-2">
+    <div class="card shadow-lg col-md-8 col-lg-5 mx-auto border-0 p-4 p-md-5 position-relative">
+        @if (_showCopyAlert)
+        {
+            <div class="alert alert-success mt-2 text-center animate-fadeIn" 
+                 style="position: fixed; top: 10px; left: 50%; transform: translateX(-50%); z-index: 999; width: 80%; max-width: 300px;">
+                <i class="bi bi-check-circle-fill"></i> Đã sao chép!
+            </div>
+        }
+
+        <div class="text-center mb-4">
+            <h3 class="text-success fw-bold">Đăng ký thành công!</h3>
+            <p class="text-muted">Để hoàn tất kích hoạt, vui lòng ký quỹ</p>
+            <h4 class="d-inline-block px-4 py-2 text-bg-primary fw-bold rounded shadow-sm">500.000 VND</h4>
+        </div>
+
+        <div class="payment-info">
+            <p class="fw-bold mb-2"><i class="bi bi-info-circle me-2"></i>Thông tin chuyển khoản</p>
+            
+            @* Item: Ngân hàng *@
+            <div class="d-flex justify-content-between align-items-center border rounded p-3 bg-light mb-2 shadow-sm">
+                <div>
+                    <p class="text-danger small mb-0" style="font-size: 0.75rem;">Ngân hàng</p>
+                    <p class="fw-bold mb-0">OCB - Phương Đông</p>
+                </div>
+                <button class="btn btn-outline-secondary border-0" @onclick='() => CopyTextToClipboard("OCB - Phương Đông")'>
+                    <i class="bi bi-copy"></i>
+                </button>
+            </div>
+
+            @* Item: Tên tài khoản *@
+            <div class="d-flex justify-content-between align-items-center border rounded p-3 bg-light mb-2 shadow-sm">
+                <div>
+                    <p class="text-danger small mb-0" style="font-size: 0.75rem;">Tên tài khoản</p>
+                    <p class="fw-bold mb-0 text-uppercase">CTY CP DMST</p>
+                </div>
+                <button class="btn btn-outline-secondary border-0" @onclick='() => CopyTextToClipboard("CTY CP DMST")'>
+                    <i class="bi bi-copy"></i>
+                </button>
+            </div>
+
+            @* Item: Số tài khoản *@
+            <div class="d-flex justify-content-between align-items-center border rounded p-3 bg-light mb-2 shadow-sm">
+                <div>
+                    <p class="text-danger small mb-0" style="font-size: 0.75rem;">Số tài khoản</p>
+                    <h4 class="fw-bold mb-0">726496</h4>
+                </div>
+                <button class="btn btn-outline-secondary border-0" @onclick='() => CopyTextToClipboard("726496")'>
+                    <i class="bi bi-copy"></i>
+                </button>
+            </div>
+
+            @* Item: Nội dung *@
+            <div class="d-flex justify-content-between align-items-center border rounded p-3 bg-light mb-3 shadow-sm">
+                <div class="pe-2">
+                    <p class="text-danger small mb-0" style="font-size: 0.75rem;">Nội dung CK</p>
+                    <p class="fw-bold mb-0 small">SV: @(string.IsNullOrEmpty(Name) ? "Học viên" : Name)</p>
+                    <p class="fw-bold mb-0 small">CCCD @cccd - Ky quy san TMDT</p>
+                </div>
+                @{
+                    var noiDungCopy = $"SV: {Name} CCCD {cccd} - Ky quy san TMDT";
+                }
+                <button class="btn btn-outline-secondary border-0" @onclick="() => CopyTextToClipboard(noiDungCopy)">
+                    <i class="bi bi-copy"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="alert alert-info py-2 mb-4">
+            <p class="small mb-0 text-center"><i class="bi bi-exclamation-triangle me-1"></i> Nhập chính xác nội dung để duyệt tự động</p>
+        </div>
+
+        <button type="button" class="btn btn-primary btn-lg w-100 shadow" @onclick="BacktoHome">
+            Quay về trang chủ
+        </button>
+    </div>
+</div>
+
+<style>
+    .animate-fadeIn {
+        animation: fadeIn 0.3s;
+    }
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translate(-50%, -20px); }
+        to { opacity: 1; transform: translate(-50%, 0); }
+    }
+</style>
+
+@code {
+    [Parameter] public string? cccd { get; set; }
+    
+    [Parameter] [SupplyParameterFromQuery] public string? Name { get; set; }
+    
+    private bool _showCopyAlert = false;
+
+    private async Task CopyTextToClipboard(string text)
+    {
+        if (!string.IsNullOrEmpty(text))
+        {
+            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", text);
+            _showCopyAlert = true;
+            StateHasChanged();
+
+            await Task.Delay(2000);
+            _showCopyAlert = false;
+            StateHasChanged();
+        }
+    }
+
+    private void BacktoHome() => Navigation.NavigateTo("/");
+}

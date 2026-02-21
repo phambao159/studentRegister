@@ -1,0 +1,137 @@
+@page "/view"
+@using DemoProject.Share.Models
+@rendermode InteractiveWebAssembly
+@inject HttpClient Http
+
+<PageTitle>Danh sách đăng ký</PageTitle>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-primary">Danh sách các đơn đăng ký khởi nghiệp</h3>
+        <span class="badge bg-info text-dark fs-6">Tổng số: @(countAll)</span>
+    </div>
+    <div>
+        <input @oninput="OnSearchInput"
+               class="form-control mb-3" 
+               placeholder="Tìm kiếm theo CCCD hoặc Họ tên..." />
+    </div>
+
+    <div class="table-responsive shadow-sm rounded">
+        <table class="table table-bordered table-striped table-hover bg-white">
+            <thead class="table-primary text-center">
+            <tr>
+                <th>STT</th>
+                <th>Số căn cước</th>
+                <th>Họ và tên</th>
+                <th>Số điện thoại</th>
+                <th>Email</th>
+                <th>Trường đại học</th>
+                <th>Khoa</th>
+                <th>Mức thu nhập mong muốn</th>
+            </tr>
+            </thead>
+            <tbody>
+            @if (_students == null)
+            {
+                <tr>
+                    <td colspan="8" class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2">Đang tải dữ liệu từ máy chủ...</p>
+                    </td>
+                </tr>
+            }
+            else if (!_students.Any())
+            {
+                <tr>
+                    <td colspan="8" class="text-center py-4 text-muted">Chưa có dữ liệu đăng ký.</td>
+                </tr>
+            }
+            else
+            {
+                int i = ((currentPage - 1) * 10) + 1; 
+                @foreach (var stu in _students)
+                {
+                    <tr>
+                        <td class="text-center">@(i++)</td>
+                        <td class="text-nowrap">@stu.Cccd</td>
+                        <td class="fw-bold">@stu.FullName</td>
+                        <td>@stu.PhoneNumber</td>
+                        <td>@stu.Email</td>
+                        <td>@(stu.University?.UniversityName ?? "Đang cập nhật")</td>
+                        <td>@(stu.Department?.DepartmentName ?? "N/A")</td>
+                        <td class="text-center text-success fw-bold">@stu.Income?.IncomeRange</td>
+                    </tr>
+                }
+            }
+            </tbody>
+        </table>
+    </div>
+    <div class="d-flex justify-content-center mt-3 gap-2">
+        <button class="btn btn-outline-primary" @onclick="PreviousPage" disabled="@(currentPage == 1)">
+            <i class="bi bi-chevron-left"></i> Trang trước
+        </button>
+        <button class="btn btn-outline-primary" @onclick="NextPage" disabled="@(_students?.Count < 10)">
+            Trang sau <i class="bi bi-chevron-right"></i>
+        </button>
+    </div>
+</div>
+
+@code {
+    private List<Student>? _students;
+    private int countAll;
+    private string currentSearch = "";
+    private int currentPage = 1;
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+        await CountAll();
+    }
+
+    private async Task CountAll()
+    {
+        try 
+        {
+            countAll = await Http.GetFromJsonAsync<int>("api/Student/count");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Lỗi khi đếm: {ex.Message}");
+        }
+    }
+
+    private async Task OnSearchInput(ChangeEventArgs e)
+    {
+        currentSearch = e.Value?.ToString() ?? "";
+        currentPage = 1;
+        await LoadData();
+    }
+    private async Task NextPage()
+    {
+        currentPage++;
+        await LoadData();
+    }
+
+    private async Task PreviousPage()
+    {
+        if (currentPage > 1)
+        {
+            currentPage--;
+            await LoadData();
+        }
+    }
+    private async Task LoadData()
+    {
+        try 
+        {
+            string url = $"api/Student/search?search={Uri.EscapeDataString(currentSearch)}&page={currentPage}";
+
+            _students = await Http.GetFromJsonAsync<List<Student>>(url);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Lỗi: {ex.Message}");
+            _students = new List<Student>(); 
+        }
+    }
+
+}

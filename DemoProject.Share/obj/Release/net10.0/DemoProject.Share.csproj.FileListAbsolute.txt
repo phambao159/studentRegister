@@ -1,0 +1,11 @@
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/bin/Release/net10.0/DemoProject.Share.deps.json
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/bin/Release/net10.0/DemoProject.Share.dll
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/bin/Release/net10.0/DemoProject.Share.pdb
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/obj/Release/net10.0/DemoProject.Share.GeneratedMSBuildEditorConfig.editorconfig
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/obj/Release/net10.0/DemoProject.Share.AssemblyInfoInputs.cache
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/obj/Release/net10.0/DemoProject.Share.AssemblyInfo.cs
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/obj/Release/net10.0/DemoProject.Share.csproj.CoreCompileInputs.cache
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/obj/Release/net10.0/DemoProject.Share.dll
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/obj/Release/net10.0/refint/DemoProject.Share.dll
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/obj/Release/net10.0/DemoProject.Share.pdb
+/Users/user/Desktop/T32502.E0/DemoProject/DemoProject.Share/obj/Release/net10.0/ref/DemoProject.Share.dll

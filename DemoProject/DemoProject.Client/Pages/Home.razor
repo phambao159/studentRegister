@@ -1,0 +1,268 @@
+﻿@page "/"
+@using DemoProject.Share
+@using DemoProject.Share.Models
+@rendermode InteractiveWebAssembly
+
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<PageTitle>Đăng ký - sieuthikhoinghiep.com</PageTitle>
+
+<div class="container mt-2">
+    <div class="card shadow-lg col-10 col-sm-8 col-lg-5 mx-auto border-0">
+        <div class="card-header text-white py-3">
+            <h3 class="mb-0 text-primary text-center fw-bold">Đăng ký tham gia</h3>
+        </div>
+        <div class="card-body p-4">
+            <EditForm Model="@_studentModel" OnValidSubmit="HandleRegistration" FormName="StudentRegistrationForm">
+                <DataAnnotationsValidator />
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <label class="form-label fw-bold">Số CCCD (12 chữ số)*</label>
+                        <InputText @bind-Value="_studentModel.Cccd" class="form-control" placeholder="00120300xxxx" maxlength="12"/>
+                        <ValidationMessage For="@(() => _studentModel.Cccd)" class="text-danger small"/>
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-sm-6">
+                        <label class="form-label fw-bold small">Mặt trước CCCD *</label>
+                        <label class="form-label text-danger extra-small d-block">
+                            (Định dạng: @(string.Join(", ", FileConfig.AllowedImageExtensions)), Tối đa: @FileConfig.MaxFileSizeMessage)
+                        </label>
+        
+                        <InputFile OnChange="HandleFrontImageUpload" 
+                                   class="form-control form-control-sm" 
+                                   accept="@(string.Join(",", FileConfig.AllowedImageExtensions))"/>
+                        @if (!string.IsNullOrEmpty(frontUploadStatus))
+                        {
+                            <div class="small mt-1 @(frontUploadStatus.Contains("thành công") ? "text-success" : "text-danger")">
+                                @if (isUploadingFront) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                                @frontUploadStatus
+                            </div>
+                        }
+                        <ValidationMessage For="@(() => _studentModel.FrontCardImage)" class="text-danger small"/>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label fw-bold small">Mặt sau CCCD *</label>
+                        <label class="form-label text-danger extra-small d-block">
+                            (Định dạng: @(string.Join(", ", FileConfig.AllowedImageExtensions)), Tối đa: @FileConfig.MaxFileSizeMessage)
+                        </label>
+        
+                        <InputFile OnChange="HandleBackImageUpload" 
+                                   class="form-control form-control-sm " 
+                                   accept="@(string.Join(",", FileConfig.AllowedImageExtensions))"/>
+                        @if (!string.IsNullOrEmpty(backUploadStatus))
+                        {
+                            <div class="small mt-1 @(backUploadStatus.Contains("thành công") ? "text-success" : "text-danger")">
+                                @if (isUploadingBack) { <span class="spinner-border spinner-border-sm me-1"></span> }
+                                @backUploadStatus
+                            </div>
+                        }
+                        <ValidationMessage For="@(() => _studentModel.BackCardImage)" class="text-danger small"/>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label fw-bold">Họ và tên *</label>
+                        <InputText @bind-Value="_studentModel.FullName" class="form-control" placeholder="Nguyễn Văn A"/>
+                        <ValidationMessage For="@(() => _studentModel.FullName)" class="text-danger small" />
+                    </div>
+                    <div class="col-sm-6 mb-3">
+                        <label class="form-label fw-bold">Số điện thoại *</label>
+                        <InputText @bind-Value="_studentModel.PhoneNumber" class="form-control" placeholder="09xxxxxxxx" maxlength="10" />
+                        <ValidationMessage For="@(() => _studentModel.PhoneNumber)" class="text-danger small" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Email (tuỳ chọn)</label>
+                    <InputText @bind-Value="_studentModel.Email" class="form-control" type="email" placeholder="abc@gmail.com" />
+                    <ValidationMessage For="@(() => _studentModel.Email)" class="text-danger small" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Trường Đại học *</label>
+
+                    <InputSelect ValueExpression="@(() => _studentModel.UniversityId)" 
+                                 Value="@_studentModel.UniversityId" 
+                                 ValueChanged="@((string value) => OnUniversityChanged(value))" 
+                                 class="form-select">
+                        <option value="">-- Chọn trường --</option>
+                        @if (_universities != null)
+                        {
+                            @foreach (var uni in _universities)
+                            {
+                                <option value="@uni.UniversityId">@uni.UniversityName</option>
+                            }
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => _studentModel.UniversityId)" class="text-danger small" />
+                </div>  
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Khoa (tuỳ chọn)</label>
+                    <InputSelect @bind-Value="_studentModel.DepartmentId" 
+                                 class="form-select" 
+                                 disabled="@(string.IsNullOrEmpty(_studentModel.UniversityId))">
+                        <option value="">-- Chọn khoa --</option>
+                        @if (_departments != null)
+                        {
+                            @foreach (var dept in _departments)
+                            {
+                                <option value="@dept.DepartmentId">@dept.DepartmentName</option>
+                            }
+                        }
+                    </InputSelect>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Thu nhập mong muốn *</label>
+                    <InputSelect @bind-Value="_studentModel.IncomeId" class="form-select">
+                        <option value="">-- Chọn mức --</option>
+                        @if (_imcomes != null)
+                        {
+                            @foreach (var inc in _imcomes)
+                            {
+                                <option value = "@inc.IncomeId">@inc.IncomeRange</option>
+                            }
+                        }
+                    </InputSelect>
+                    <ValidationMessage For="@(() => _studentModel.IncomeId)" class="text-danger small" />
+                </div>
+                
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="bi bi-person-plus-fill"></i> ĐĂNG KÝ NGAY
+                    </button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+@code {
+    private Student _studentModel = new();
+    private List<University>? _universities;
+    private List<Department>? _departments;
+    private List<Income>? _imcomes;
+    private bool isUploadingFront = false;
+    private bool isUploadingBack = false;
+    private string? frontUploadStatus;
+    private string? backUploadStatus;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _universities = await Http.GetFromJsonAsync<List<University>>("api/university");
+        _imcomes = await Http.GetFromJsonAsync<List<Income>>("api/income");
+    }
+
+    private async Task OnUniversityChanged(string universityId)
+    {
+        _studentModel.UniversityId = universityId;
+        _studentModel.DepartmentId = string.Empty;
+
+        if (!string.IsNullOrEmpty(universityId))
+        {
+            _departments = await Http.GetFromJsonAsync<List<Department>>($"api/Department/{universityId}");
+        }
+        else
+        {
+            _departments?.Clear();
+        }
+        StateHasChanged();
+    }
+
+    private async Task HandleRegistration()
+    {
+        try 
+        {
+            var response = await Http.PostAsJsonAsync("api/student", _studentModel);
+            
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<Student>();
+                Navigation.NavigateTo($"/payment-notification/{result?.Cccd}?name={Uri.EscapeDataString(result?.FullName)}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Lỗi: {ex.Message}");
+        }
+    }
+
+
+    private async Task<(string? Url, string? Error)> UploadFileAsync(IBrowserFile file)
+    {
+        var validation = FileConfig.ValidateFile(file.Name, file.Size);
+        if (!validation.IsValid)
+        {
+            return (null, validation.Message);
+        }
+
+        try 
+        {
+            using var content = new MultipartFormDataContent();
+            var fileStream = file.OpenReadStream(FileConfig.MaxFileSize);
+            var fileContent = new StreamContent(fileStream);
+            fileContent.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(file.ContentType);
+            content.Add(fileContent, "file", file.Name);
+
+            var response = await Http.PostAsync("api/Upload/upload-file", content);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var result = await response.Content.ReadFromJsonAsync<UploadResponse>();
+                return (result?.url, null);
+            }
+        
+            var serverError = await response.Content.ReadAsStringAsync();
+            return (null, string.IsNullOrWhiteSpace(serverError) ? "Lỗi máy chủ không xác định" : serverError);
+        }
+        catch (Exception ex)
+        {
+            return (null, "Không thể kết nối tới máy chủ.");
+        }
+    }
+    private async Task HandleFrontImageUpload(InputFileChangeEventArgs e) 
+    {
+        isUploadingFront = true;
+        frontUploadStatus = "Đang tải lên...";
+    
+        var (url, error) = await UploadFileAsync(e.File);
+    
+        if (url != null)
+        {
+            _studentModel.FrontCardImage = url;
+            frontUploadStatus = "Đã tải lên thành công!";
+        }
+        else
+        {
+            _studentModel.FrontCardImage = null; 
+            frontUploadStatus = $"{error}";
+        }
+        isUploadingFront = false;
+    }
+
+    private async Task HandleBackImageUpload(InputFileChangeEventArgs e) 
+    {
+        isUploadingBack = true;
+        backUploadStatus = "Đang tải lên...";
+    
+        var (url, error) = await UploadFileAsync(e.File);
+    
+        if (url != null)
+        {
+            _studentModel.BackCardImage = url;
+            backUploadStatus = "Đã tải lên thành công!";
+        }
+        else
+        {
+            _studentModel.BackCardImage = null;
+            backUploadStatus = $"{error}";
+        }
+        isUploadingBack = false;
+    }
+
+    public class UploadResponse { public string url { get; set; } }
+}
